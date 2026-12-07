@@ -8,21 +8,48 @@ section .text
     global _start
 
 parse:
-    ; Допълнете тук
+    xor ebx, ebx
+.next_digit:
+    movzx eax, byte [rsi]
+    test al, al
+    jz .done
+
+    ; Shift the decimal value left one digit and add the new digit.
+    sub eax, '0'
+    imul rbx, rbx, 10
+    add rbx, rax
+    inc rsi
+    jmp .next_digit
+.done:
     ret
 
 print:
-    ; Поставете функцията print от задачата в час
+    mov rax, rbx
+    lea rsi, [buffer + 20]
+    mov ecx, 10
+.next_digit:
+    ; The remainder is the next digit, starting from the right.
+    xor edx, edx
+    div rcx
+    add dl, '0'
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .next_digit
+
+    lea rdx, [buffer + 20]
+    sub rdx, rsi
+    mov eax, 1
+    mov edi, 1
+    syscall
     ret
 
 _start:
-    mov rsi, number
+    lea rsi, [number]
     call parse
-
-    ; Добавете 1 към полученото число
-
+    inc rbx
     call print
 
-    mov rax, 60
-    mov rdi, 0
+    mov eax, 60
+    xor edi, edi
     syscall
